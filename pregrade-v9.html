@@ -1,0 +1,1269 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0, maximum-scale=1.0, user-scalable=no" />
+  <meta name="theme-color" content="#0f172a" />
+  <meta name="mobile-web-app-capable" content="yes" />
+  <meta name="apple-mobile-web-app-capable" content="yes" />
+  <meta name="apple-mobile-web-app-status-bar-style" content="black-translucent" />
+  <meta name="apple-mobile-web-app-title" content="CardGrade AI" />
+  <title>CardGrade AI — Precision AI Border & Pre-Grader</title>
+  <link rel="manifest" href="manifest.json" />
+  <link rel="apple-touch-icon" href="icon-192.png" />
+  <style>
+    :root {
+      --bg: #0f172a;
+      --surface: #1e293b;
+      --surface-light: #334155;
+      --primary: #3b82f6;
+      --purple: #8b5cf6;
+      --accent: #10b981;
+      --warn: #f59e0b;
+      --danger: #ef4444;
+      --text: #f8fafc;
+      --muted: #94a3b8;
+    }
+    * { box-sizing: border-box; margin: 0; padding: 0; font-family: -apple-system, BlinkMacSystemFont, "Segoe UI", Roboto, sans-serif; }
+    body { background: var(--bg); color: var(--text); padding: 12px; max-width: 600px; margin: 0 auto; padding-bottom: 40px; }
+    header { display: flex; justify-content: space-between; align-items: center; margin-bottom: 12px; padding-bottom: 10px; border-bottom: 1px solid var(--surface-light); }
+    h1 { font-size: 1.15rem; font-weight: 700; display: flex; align-items: center; gap: 8px; }
+    .badge { background: var(--purple); font-size: 0.68rem; padding: 2px 7px; border-radius: 999px; text-transform: uppercase; letter-spacing: 0.5px; }
+    .tabs { display: grid; grid-template-columns: repeat(3, 1fr); gap: 8px; margin-bottom: 12px; }
+    .tab-btn { background: var(--surface); color: var(--muted); border: 1px solid var(--surface-light); padding: 10px; border-radius: 10px; font-weight: 600; cursor: pointer; }
+    .tab-btn.active { background: var(--primary); color: #fff; border-color: var(--primary); }
+    .card-box { background: var(--surface); border-radius: 14px; padding: 12px; margin-bottom: 12px; border: 1px solid var(--surface-light); }
+    .tip-banner { background: rgba(59, 130, 246, 0.15); border-left: 3px solid var(--primary); padding: 9px; border-radius: 6px; font-size: 0.79rem; color: #cbd5e1; margin-bottom: 10px; line-height: 1.4; }
+    .upload-grid { display: grid; grid-template-columns: 1fr 1fr; gap: 8px; }
+    .btn { width: 100%; background: var(--primary); color: white; border: none; padding: 11px 8px; border-radius: 10px; font-weight: 600; font-size: 0.88rem; cursor: pointer; display: flex; align-items: center; justify-content: center; gap: 6px; text-align: center; }
+    .btn:disabled { opacity: 0.6; cursor: not-allowed; }
+    .btn-back { background: #0284c7; }
+    .btn-ai-align { background: linear-gradient(135deg, #0ea5e9, #6366f1); font-size: 0.84rem; padding: 10px; }
+    .btn-ai { background: linear-gradient(135deg, #6366f1, #8b5cf6); margin-top: 10px; font-size: 0.94rem; padding: 12px; }
+    .btn-accent { background: var(--accent); color: #064e3b; }
+    .btn-secondary { background: var(--surface-light); font-size: 0.82rem; padding: 9px; }
+    input[type="file"] { display: none; }
+    .side-switcher { display: grid; grid-template-columns: 1fr 1fr; gap: 6px; margin-top: 10px; background: var(--bg); padding: 4px; border-radius: 10px; }
+    .side-btn { background: transparent; color: var(--muted); border: none; padding: 8px; border-radius: 8px; font-weight: 600; font-size: 0.85rem; cursor: pointer; }
+    .side-btn.active { background: var(--surface-light); color: #fff; }
+    .canvas-wrap { position: relative; width: 100%; background: #020617; border-radius: 10px; overflow: hidden; margin-top: 10px; touch-action: none; border: 1px solid var(--surface-light); }
+    canvas { width: 100%; height: auto; display: block; touch-action: none; cursor: crosshair; }
+    .precision-bar { background: var(--bg); border-radius: 10px; padding: 10px; margin-top: 10px; border: 1px solid var(--surface-light); }
+    .line-pills { display: grid; grid-template-columns: repeat(4, 1fr); gap: 5px; margin-bottom: 8px; }
+    .line-pill { background: var(--surface); color: var(--muted); border: 1px solid var(--surface-light); padding: 6px 4px; border-radius: 7px; font-size: 0.72rem; font-weight: 600; cursor: pointer; text-align: center; }
+    .line-pill.active-outer { background: rgba(6, 182, 212, 0.2); border-color: #ff00d4; color: #ff9bec; }
+    .line-pill.active-inner { background: rgba(250, 204, 21, 0.2); border-color: #39ff14; color: #b6ffa8; }
+    .nudge-row { display: grid; grid-template-columns: 1fr 1fr auto 1fr 1fr; gap: 6px; align-items: center; }
+    .nudge-btn { background: var(--surface-light); color: #fff; border: none; padding: 8px 6px; border-radius: 8px; font-weight: 700; font-size: 0.85rem; cursor: pointer; }
+    .nudge-btn:active { background: var(--primary); }
+    .nudge-readout { font-size: 0.82rem; font-weight: 700; color: #fff; padding: 0 8px; text-align: center; min-width: 58px; }
+    .metrics-grid { display: grid; grid-template-columns: repeat(3, 1fr); gap: 8px; margin-top: 10px; }
+    .metric { background: var(--bg); padding: 10px 6px; border-radius: 10px; text-align: center; }
+    .metric-label { font-size: 0.7rem; color: var(--muted); text-transform: uppercase; }
+    .metric-val { font-size: 1.05rem; font-weight: 700; margin-top: 4px; }
+    .ai-box { background: #0b1120; border: 1px solid #4c1d95; border-radius: 10px; padding: 12px; margin-top: 10px; font-size: 0.85rem; line-height: 1.5; }
+    .ai-header { display: flex; justify-content: space-between; align-items: center; margin-bottom: 8px; padding-bottom: 6px; border-bottom: 1px solid #1e293b; gap: 8px; }
+    .ai-title { color: #c4b5fd; font-weight: 700; font-size: 0.95rem; }
+    .ai-grade { background: #4c1d95; color: #fff; padding: 3px 8px; border-radius: 6px; font-weight: 700; font-size: 0.82rem; white-space: nowrap; }
+    .ai-row { margin-bottom: 6px; color: #e2e8f0; }
+    .ai-verdict { margin-top: 8px; padding-top: 8px; border-top: 1px solid #1e293b; color: #34d399; }
+    .form-group { margin-bottom: 12px; }
+    .form-group label { display: block; font-size: 0.82rem; color: var(--muted); margin-bottom: 5px; }
+    .form-group input, .form-group select { width: 100%; background: var(--bg); border: 1px solid var(--surface-light); color: var(--text); padding: 10px; border-radius: 8px; font-size: 0.95rem; }
+    .hidden { display: none !important; }
+    .field { width: 100%; background: var(--bg); border: 1px solid var(--surface-light); color: var(--text); padding: 10px; border-radius: 8px; font-size: 1rem; margin: 10px 0 8px; }
+    .item { display: flex; gap: 10px; align-items: center; padding: 8px 0; border-bottom: 1px solid var(--surface-light); font-size: 0.85rem; }
+    .item img { width: 44px; border-radius: 4px; }
+    .item div { flex: 1; min-width: 0; }
+    .cmp { display: grid; grid-template-columns: 1fr 1fr; gap: 8px; font-size: 0.8rem; overflow-wrap: anywhere; }
+    .cmp img { width: 100%; border-radius: 6px; }
+    .cmp h3 { grid-column: 1 / -1; font-size: 0.8rem; color: var(--muted); margin-top: 8px; }
+    .status-dot { display: inline-block; width: 8px; height: 8px; border-radius: 50%; background: var(--muted); margin-right: 4px; }
+    .status-dot.ready { background: var(--accent); }
+  </style>
+</head>
+<body>
+
+  <header>
+    <h1>CardGrade AI <span class="badge">AI Vision Align</span></h1>
+    <button onclick="toggleSettings()" style="background:var(--surface-light); color:var(--text); border:none; padding:6px 10px; border-radius:8px; font-size:0.8rem; cursor:pointer;">⚙️ AI Key</button>
+  </header>
+
+  <div id="settingsPanel" class="card-box hidden">
+    <div class="form-group" style="margin-bottom:8px;">
+      <label>Paste Your Gemini API Key Below</label>
+      <input type="password" id="apiKeyInput" placeholder="AIzaSy..." />
+    </div>
+    <button class="btn btn-accent" onclick="saveApiKey()">Save API Key</button>
+    <p style="font-size:0.75rem; color:var(--muted); margin-top:8px;">Used for both AI Border Auto-Alignment and AI Pre-Grading.</p>
+  </div>
+
+  <div class="tabs">
+    <button class="tab-btn active" onclick="switchTab('scan')">1. Front & Back Scan</button>
+    <button class="tab-btn" onclick="switchTab('roi')">2. Grading ROI</button>
+    <button class="tab-btn" onclick="switchTab('history')">History</button>
+  </div>
+
+  <div id="tab-scan">
+    <div class="card-box">
+      <div class="tip-banner">
+        <strong>Optimal Alignment:</strong> Tap <strong>AI Auto-Align Borders</strong> to have Gemini Vision pinpoint your exact card & art borders, then drag any line directly on the image (with live zoom loupe) or use the micro-nudge buttons.
+      </div>
+
+      <div class="upload-grid">
+        <label class="btn" for="frontInput">📷 Upload Front</label>
+        <label class="btn btn-back" for="backInput">🔄 Upload Back</label>
+      </div>
+      <input type="file" id="frontInput" accept="image/*" />
+      <label class="btn btn-secondary" for="lightInput" id="lightLabel" style="margin-top:8px">Add angled-light photo (optional)</label>
+      <input type="file" id="lightInput" accept="image/*" />
+      <p id="quality" role="status" style="font-size:0.8rem;color:var(--warn);margin-top:8px;white-space:pre-line"></p>
+      <input type="file" id="backInput" accept="image/*" />
+
+      <div id="editorSection" class="hidden">
+        <div class="side-switcher">
+          <button class="side-btn active" id="btnViewFront" onclick="selectSide('front')">
+            <span class="status-dot" id="dotFront"></span>Front View
+          </button>
+          <button class="side-btn" id="btnViewBack" onclick="selectSide('back')">
+            <span class="status-dot" id="dotBack"></span>Back View
+          </button>
+        </div>
+
+        <button class="btn btn-accent" id="flatBtn" style="margin-top:10px" onclick="startStraighten()">Straighten card</button>
+        <button class="btn btn-secondary hidden" id="cancelFlat" style="margin-top:8px" onclick="stopStraighten(); renderOverlay()">Cancel</button>
+        <div class="canvas-wrap">
+          <canvas id="cardCanvas"></canvas>
+        </div>
+
+        <div style="display:grid; grid-template-columns: 1fr auto; gap:8px; margin-top:10px;">
+          <button class="btn btn-ai-align" id="aiAlignBtn" onclick="runAIBorderAlign()">🎯 AI Auto-Align Borders</button>
+          <button class="btn btn-secondary" style="width:auto; padding:0 12px;" onclick="runPixelAutoDetect(activeSide)" title="Offline Pixel Snap">⚡ Pixel Snap</button>
+        </div>
+
+        <!-- OPTIMAL MANUAL ADJUSTMENT BAR -->
+        <div class="precision-bar">
+          <div style="display:flex; justify-content:space-between; align-items:center; margin-bottom:6px;">
+            <span style="font-size:0.74rem; color:var(--muted); font-weight:600;">DRAG LINES ON PHOTO OR SELECT TO NUDGE:</span>
+            <span style="font-size:0.72rem;"><span style="color:#ff6be5;">Pink=Card</span> | <span style="color:#39ff14;">Green=Art</span></span>
+          </div>
+          <div class="line-pills">
+            <button class="line-pill active-outer" id="pill-ol" onclick="selectLine('ol')">Outer Left</button>
+            <button class="line-pill" id="pill-or" onclick="selectLine('or')">Outer Right</button>
+            <button class="line-pill" id="pill-ot" onclick="selectLine('ot')">Outer Top</button>
+            <button class="line-pill" id="pill-ob" onclick="selectLine('ob')">Outer Bot</button>
+            <button class="line-pill" id="pill-il" onclick="selectLine('il')">Art Left</button>
+            <button class="line-pill" id="pill-ir" onclick="selectLine('ir')">Art Right</button>
+            <button class="line-pill" id="pill-it" onclick="selectLine('it')">Art Top</button>
+            <button class="line-pill" id="pill-ib" onclick="selectLine('ib')">Art Bot</button>
+          </div>
+          <div class="nudge-row">
+            <button class="nudge-btn" onclick="nudgeSelected(-0.5)">-0.5%</button>
+            <button class="nudge-btn" onclick="nudgeSelected(-0.1)">-0.1%</button>
+            <div class="nudge-readout" id="nudgeVal">5.0%</div>
+            <button class="nudge-btn" onclick="nudgeSelected(0.1)">+0.1%</button>
+            <button class="nudge-btn" onclick="nudgeSelected(0.5)">+0.5%</button>
+          </div>
+        </div>
+
+        <div class="metrics-grid">
+          <div class="metric">
+            <div class="metric-label" id="lblSideLR">Front L/R</div>
+            <div class="metric-val" id="lrRatio">50 / 50</div>
+          </div>
+          <div class="metric">
+            <div class="metric-label" id="lblSideTB">Front T/B</div>
+            <div class="metric-val" id="tbRatio">50 / 50</div>
+          </div>
+          <div class="metric">
+            <div class="metric-label">Centering</div>
+            <div class="metric-val" id="centerPass" style="color:var(--accent);">PSA 10</div>
+          </div>
+        </div>
+
+        <button class="btn btn-ai" id="aiBtn" onclick="runAIPreGrade()">✨ Run AI Pre-Grade</button>
+
+        <div id="aiResultBox" class="ai-box hidden"></div>
+        <input class="field" id="saveName" placeholder="Card name and set" aria-label="Card name and set" />
+        <button class="btn btn-accent" onclick="saveCard()">Save to history</button>
+        <button class="btn btn-secondary" style="margin-top:8px" onclick="location.reload()">Start a new card</button>
+      </div>
+    </div>
+  </div>
+
+  <div id="tab-history" class="hidden">
+    <div class="card-box">
+      <input class="field" id="certNo" inputmode="numeric" placeholder="PSA cert number (on the slab label)" aria-label="PSA cert number" />
+      <input class="field" id="psaToken" type="password" placeholder="PSA API token (from psacard.com/publicapi)" aria-label="PSA API token" />
+      <button class="btn" id="certBtn" onclick="addPSACert()">Look up and save PSA card</button>
+      <p id="certMsg" role="status" style="font-size:0.8rem;margin-top:6px"></p>
+      <input class="field" id="search" type="search" placeholder="Search by name, grade or date" aria-label="Search saved cards" oninput="renderHistory()" />
+      <p style="font-size:0.8rem;color:var(--muted)">Tick two cards to compare them.</p>
+      <div id="historyList"></div>
+    </div>
+    <div class="card-box hidden" id="compareBox"></div>
+  </div>
+
+  <div id="tab-roi" class="hidden">
+    <div class="card-box">
+      <div class="form-group">
+        <label>Raw Card Purchase Price ($)</label>
+        <input type="number" id="rawCost" value="25" oninput="calcROI()" />
+      </div>
+      <div class="form-group">
+        <label>Grading Tier & Shipping Cost ($)</label>
+        <select id="gradeTier" onchange="applyTierFee()">
+          <option value="22">PSA Value Bulk ($19 + ~$3 ship)</option>
+          <option value="45">PSA Value Plus ($40 + ~$5 ship)</option>
+          <option value="80">PSA Regular ($75 + ~$5 ship)</option>
+          <option value="18">CGC Bulk ($15 + ~$3 ship)</option>
+          <option value="25">BGS Base ($22 + ~$3 ship)</option>
+        </select>
+      </div>
+      <div class="form-group">
+        <label>Custom Total Fee Override ($)</label>
+        <input type="number" id="feeCost" value="22" oninput="calcROI()" />
+      </div>
+      <div class="form-group">
+        <label>Expected Value at Estimated Grade ($)</label>
+        <input type="number" id="gradedVal" value="95" oninput="calcROI()" />
+      </div>
+      <div class="form-group">
+        <label>Marketplace Selling Fee (% — e.g., eBay ~13.25%)</label>
+        <input type="number" id="sellFeePct" value="13.25" step="0.25" oninput="calcROI()" />
+      </div>
+
+      <div class="metrics-grid">
+        <div class="metric">
+          <div class="metric-label">Total In</div>
+          <div class="metric-val" id="totalIn">$47.00</div>
+        </div>
+        <div class="metric">
+          <div class="metric-label">Net Profit</div>
+          <div class="metric-val" id="netProfit" style="color:var(--accent);">+$35.41</div>
+        </div>
+        <div class="metric">
+          <div class="metric-label">ROI %</div>
+          <div class="metric-val" id="roiPct" style="color:var(--accent);">+75.3%</div>
+        </div>
+      </div>
+    </div>
+  </div>
+
+  <script>
+    const canvas = document.getElementById('cardCanvas');
+    const ctx = canvas.getContext('2d', { willReadFrequently: true });
+    let activeSide = 'front';
+    let selectedLine = 'ol';
+    let isDragging = false;
+    let dragPointerPos = null;
+    let frame = 0, photoVer = 0, lastAI = null;
+
+    const state = {
+      front: {
+        img: null,
+        base64: '',
+        guides: { ol: 5.0, or: 95.0, il: 13.0, ir: 87.0, ot: 5.0, ob: 95.0, it: 11.0, ib: 89.0 }
+      },
+      back: {
+        img: null,
+        base64: '',
+        guides: { ol: 5.0, or: 95.0, il: 13.0, ir: 87.0, ot: 5.0, ob: 95.0, it: 11.0, ib: 89.0 }
+      }
+    };
+
+    const savedKey = localStorage.getItem('gemini_card_key');
+    if (savedKey) document.getElementById('apiKeyInput').value = savedKey;
+
+    function toggleSettings() {
+      document.getElementById('settingsPanel').classList.toggle('hidden');
+    }
+
+    function saveApiKey() {
+      const val = document.getElementById('apiKeyInput').value.trim();
+      localStorage.setItem('gemini_card_key', val);
+      document.getElementById('settingsPanel').classList.add('hidden');
+      alert('API Key saved to your device!');
+    }
+
+    function switchTab(tab) {
+      const names = ['scan', 'roi', 'history'];
+      document.querySelectorAll('.tab-btn').forEach((btn, i) => btn.classList.toggle('active', names[i] === tab));
+      names.forEach(n => document.getElementById('tab-' + n).classList.toggle('hidden', n !== tab));
+      if (tab === 'history') loadHistory();
+    }
+
+    document.getElementById('frontInput').addEventListener('change', (e) => handleImageUpload(e, 'front'));
+    document.getElementById('backInput').addEventListener('change', (e) => handleImageUpload(e, 'back'));
+
+    function handleImageUpload(e, side) {
+      const file = e.target.files[0];
+      if (!file) return;
+      e.target.value = '';
+      const reader = new FileReader();
+      reader.onload = (ev) => {
+        const img = new Image();
+        img.onload = () => {
+          const tempCanvas = document.createElement('canvas');
+          const tCtx = tempCanvas.getContext('2d');
+          const maxW = 1024;
+          const scale = Math.min(1, maxW / img.width);
+          tempCanvas.width = Math.round(img.width * scale);
+          tempCanvas.height = Math.round(img.height * scale);
+          tCtx.drawImage(img, 0, 0, tempCanvas.width, tempCanvas.height);
+
+          const view = document.createElement('canvas');
+          const vs = Math.min(1, 1200 / Math.max(img.width, img.height));
+          view.width = Math.round(img.width * vs);
+          view.height = Math.round(img.height * vs);
+          view.getContext('2d').drawImage(img, 0, 0, view.width, view.height);
+          state[side].img = view;
+          state[side].src = img;
+          state[side].flat = false;
+          if (side === 'front') clearLight();
+          checkPhoto(side);
+          stopStraighten();
+          lastAI = null; photoVer++;
+          state[side].base64 = tempCanvas.toDataURL('image/jpeg', 0.90).split(',')[1];
+
+          document.getElementById('dot' + (side === 'front' ? 'Front' : 'Back')).classList.add('ready');
+          document.getElementById('editorSection').classList.remove('hidden');
+          document.getElementById('aiResultBox').classList.add('hidden');
+
+          activeSide = side;
+          runPixelAutoDetect(side);
+          selectSide(side);
+
+          // Automatically trigger AI border alignment if API key is present
+          startStraighten();
+        };
+        img.onerror = () => alert('That photo format could not be read. Try a JPEG or PNG.');
+        img.src = ev.target.result;
+      };
+      reader.readAsDataURL(file);
+    }
+
+    function selectSide(side) {
+      stopStraighten();
+      activeSide = side;
+      document.getElementById('btnViewFront').classList.toggle('active', side === 'front');
+      document.getElementById('btnViewBack').classList.toggle('active', side === 'back');
+      document.getElementById('lblSideLR').textContent = (side === 'front' ? 'Front' : 'Back') + ' L/R';
+      document.getElementById('lblSideTB').textContent = (side === 'front' ? 'Front' : 'Back') + ' T/B';
+
+      if (!state[side].img) {
+        canvas.width = 400;
+        canvas.height = 240;
+        ctx.fillStyle = '#020617';
+        ctx.fillRect(0, 0, 400, 240);
+        ctx.fillStyle = '#94a3b8';
+        ctx.font = '15px sans-serif';
+        ctx.textAlign = 'center';
+        ctx.fillText(`No ${side} photo uploaded yet`, 200, 125);
+        return;
+      }
+
+      updateNudgeUI();
+      renderOverlay();
+    }
+
+    function selectLine(key) {
+      selectedLine = key;
+      document.querySelectorAll('.line-pill').forEach(btn => {
+        btn.classList.remove('active-outer', 'active-inner');
+      });
+      const pill = document.getElementById('pill-' + key);
+      if (pill) {
+        pill.classList.add(key.startsWith('o') ? 'active-outer' : 'active-inner');
+      }
+      updateNudgeUI();
+      renderOverlay();
+    }
+
+    function updateNudgeUI() {
+      const g = state[activeSide].guides;
+      document.getElementById('nudgeVal').textContent = g[selectedLine].toFixed(1) + '%';
+    }
+
+    function nudgeSelected(delta) {
+      if (!state[activeSide].img) return;
+      const g = state[activeSide].guides;
+      g[selectedLine] = Math.max(0.5, Math.min(99.5, +(g[selectedLine] + delta).toFixed(1)));
+      enforceGuideBounds(g);
+      updateNudgeUI();
+      renderOverlay();
+    }
+
+    function enforceGuideBounds(g) {
+      if (g.ol >= g.il - 0.5) g.ol = +(g.il - 0.5).toFixed(1);
+      if (g.or <= g.ir + 0.5) g.or = +(g.ir + 0.5).toFixed(1);
+      if (g.ot >= g.it - 0.5) g.ot = +(g.it - 0.5).toFixed(1);
+      if (g.ob <= g.ib + 0.5) g.ob = +(g.ib + 0.5).toFixed(1);
+    }
+
+    // Direct Touch & Mouse Dragging on Canvas with Live Magnifier Loupe
+    function getCanvasPctCoords(clientX, clientY) {
+      const rect = canvas.getBoundingClientRect();
+      const xPct = Math.max(0, Math.min(100, ((clientX - rect.left) / rect.width) * 100));
+      const yPct = Math.max(0, Math.min(100, ((clientY - rect.top) / rect.height) * 100));
+      return { xPct, yPct };
+    }
+
+    function findClosestLine(xPct, yPct) {
+      const g = state[activeSide].guides;
+      const candidates = [];
+
+      // Check vertical lines if Y is near or inside card vertical span
+      if (yPct >= g.ot - 8 && yPct <= g.ob + 8) {
+        candidates.push({ key: 'ol', dist: Math.abs(xPct - g.ol) });
+        candidates.push({ key: 'or', dist: Math.abs(xPct - g.or) });
+        candidates.push({ key: 'il', dist: Math.abs(xPct - g.il) });
+        candidates.push({ key: 'ir', dist: Math.abs(xPct - g.ir) });
+      }
+      // Check horizontal lines if X is near or inside card horizontal span
+      if (xPct >= g.ol - 8 && xPct <= g.or + 8) {
+        candidates.push({ key: 'ot', dist: Math.abs(yPct - g.ot) });
+        candidates.push({ key: 'ob', dist: Math.abs(yPct - g.ob) });
+        candidates.push({ key: 'it', dist: Math.abs(yPct - g.it) });
+        candidates.push({ key: 'ib', dist: Math.abs(yPct - g.ib) });
+      }
+
+      if (candidates.length === 0) return null;
+      candidates.sort((a, b) => a.dist - b.dist);
+      return candidates[0].dist <= 8.5 ? candidates[0].key : null;
+    }
+
+    canvas.addEventListener('pointerdown', (e) => {
+      if (!state[activeSide].img) return;
+      const { xPct, yPct } = getCanvasPctCoords(e.clientX, e.clientY);
+      if (corners) return grabCorner(xPct / 100, yPct / 100, e.pointerId);
+      const hit = findClosestLine(xPct, yPct);
+      if (hit) {
+        isDragging = true;
+        canvas.setPointerCapture(e.pointerId);
+        selectLine(hit);
+        dragPointerPos = { xPct, yPct };
+        renderOverlay();
+      }
+    });
+
+    canvas.addEventListener('pointermove', (e) => {
+      if (!isDragging || !state[activeSide].img) return;
+      const { xPct, yPct } = getCanvasPctCoords(e.clientX, e.clientY);
+      dragPointerPos = { xPct, yPct };
+      const g = state[activeSide].guides;
+      const isVertical = selectedLine.endsWith('l') || selectedLine.endsWith('r');
+      g[selectedLine] = +(isVertical ? xPct : yPct).toFixed(1);
+      enforceGuideBounds(g);
+      updateNudgeUI();
+      if (!frame) frame = requestAnimationFrame(() => { frame = 0; renderOverlay(); });
+    });
+    canvas.addEventListener('pointercancel', () => { isDragging = false; dragPointerPos = null; renderOverlay(); });
+
+    canvas.addEventListener('pointerup', (e) => {
+      if (isDragging) {
+        isDragging = false;
+        dragPointerPos = null;
+        canvas.releasePointerCapture(e.pointerId);
+        renderOverlay();
+      }
+    });
+
+    // Offline Pixel Auto-Detector (Fallback)
+    function runPixelAutoDetect(side) {
+      const item = state[side];
+      if (!item || !item.img) return;
+
+      const offCanvas = document.createElement('canvas');
+      const oCtx = offCanvas.getContext('2d', { willReadFrequently: true });
+      const w = 400;
+      const h = Math.round((item.img.height / item.img.width) * w);
+      offCanvas.width = w;
+      offCanvas.height = h;
+      oCtx.drawImage(item.img, 0, 0, w, h);
+      const data = oCtx.getImageData(0, 0, w, h).data;
+
+      function getRGB(x, y) {
+        const ix = Math.max(0, Math.min(w - 1, Math.floor(x)));
+        const iy = Math.max(0, Math.min(h - 1, Math.floor(y)));
+        const idx = (iy * w + ix) * 4;
+        return [data[idx], data[idx + 1], data[idx + 2]];
+      }
+      function colorDist(c1, c2) {
+        return Math.abs(c1[0] - c2[0]) + Math.abs(c1[1] - c2[1]) + Math.abs(c1[2] - c2[2]);
+      }
+
+      let bgR = 0, bgG = 0, bgB = 0, count = 0;
+      for (let x = 2; x < w - 2; x += 6) {
+        const topC = getRGB(x, 2), botC = getRGB(x, h - 3);
+        bgR += topC[0] + botC[0]; bgG += topC[1] + botC[1]; bgB += topC[2] + botC[2];
+        count += 2;
+      }
+      const bgColor = [bgR / count, bgG / count, bgB / count];
+      const scanFracs = [0.35, 0.42, 0.50, 0.58, 0.65];
+      const bgThresh = 70;
+
+      const median = (arr, fb) => arr.length < 2 ? fb : arr.sort((a,b)=>a-b)[Math.floor(arr.length/2)];
+      let olList = [], orList = [], otList = [], obList = [];
+
+      scanFracs.forEach(frac => {
+        const sy = Math.floor(h * frac), sx = Math.floor(w * frac);
+        for (let x = 4; x < w * 0.4; x++) if (colorDist(getRGB(x, sy), bgColor) > bgThresh) { olList.push(x); break; }
+        for (let x = w - 5; x > w * 0.6; x--) if (colorDist(getRGB(x, sy), bgColor) > bgThresh) { orList.push(x); break; }
+        for (let y = 4; y < h * 0.4; y++) if (colorDist(getRGB(sx, y), bgColor) > bgThresh) { otList.push(y); break; }
+        for (let y = h - 5; y > h * 0.6; y--) if (colorDist(getRGB(sx, y), bgColor) > bgThresh) { obList.push(y); break; }
+      });
+
+      const olPx = median(olList, Math.floor(w * 0.05));
+      const orPx = median(orList, Math.floor(w * 0.95));
+      const otPx = median(otList, Math.floor(h * 0.05));
+      const obPx = median(obList, Math.floor(h * 0.95));
+      const cardW = Math.max(40, orPx - olPx), cardH = Math.max(40, obPx - otPx);
+
+      item.guides = {
+        ol: +((olPx / w) * 100).toFixed(1),
+        or: +((orPx / w) * 100).toFixed(1),
+        il: +(((olPx + cardW * 0.085) / w) * 100).toFixed(1),
+        ir: +(((orPx - cardW * 0.085) / w) * 100).toFixed(1),
+        ot: +((otPx / h) * 100).toFixed(1),
+        ob: +((obPx / h) * 100).toFixed(1),
+        it: +(((otPx + cardH * 0.075) / h) * 100).toFixed(1),
+        ib: +(((obPx - cardH * 0.075) / h) * 100).toFixed(1)
+      };
+
+      if (activeSide === side) {
+        updateNudgeUI();
+        renderOverlay();
+      }
+    }
+
+    // AI Vision Border Auto-Alignment using Gemini 3.5 Flash-Lite
+    async function runAIBorderAlign() {
+      const apiKey = localStorage.getItem('gemini_card_key');
+      if (!apiKey) {
+        toggleSettings();
+        alert('Paste your Gemini API Key first to use AI Border Auto-Alignment.');
+        return;
+      }
+
+      const item = state[activeSide];
+      if (!item || !item.base64) return;
+
+      const btn = document.getElementById('aiAlignBtn');
+      btn.disabled = true;
+      btn.textContent = '⏳ AI Detecting Exact Borders...';
+      const photo = item.base64;
+
+      const prompt = `Locate two precise bounding boxes in this trading card image using normalized coordinates from 0 to 1000 (where 0 is top/left edge of the image and 1000 is bottom/right edge of the image):
+1. "outer_card": The exact physical outer edges of the trading card itself (excluding background surface, sleeves, or shadows).
+2. "inner_frame": The exact inner printed border/frame line that separates the outer card border from the central artwork/design (on a Pokémon card back, this is the inner blue/gold frame line; on a card front, this is the inner border frame around the artwork/text box).
+
+Respond ONLY in valid JSON with exact keys:
+{
+  "outer_card": [ymin, xmin, ymax, xmax],
+  "inner_frame": [ymin, xmin, ymax, xmax]
+}`;
+
+      const host = ['https://', 'generativelanguage', '.googleapis.com/v1beta/models/gemini-3.5-flash-lite:generateContent?key='].join('');
+      const endpoint = host + encodeURIComponent(apiKey);
+
+      try {
+        const response = await fetch(endpoint, {
+          method: 'POST',
+          headers: { 'Content-Type': 'application/json' },
+          body: JSON.stringify({
+            contents: [{
+              parts: [
+                { text: prompt },
+                { inline_data: { mime_type: 'image/jpeg', data: item.base64 } }
+              ]
+            }],
+            generationConfig: { responseMimeType: 'application/json' }
+          })
+        });
+
+        const data = await response.json();
+        if (data.error) throw new Error(data.error.message);
+
+        const coords = JSON.parse(data.candidates[0].content.parts[0].text);
+        const [oy1, ox1, oy2, ox2] = coords.outer_card;
+        const [iy1, ix1, iy2, ix2] = coords.inner_frame;
+        if (item.base64 !== photo) return;
+        if (![oy1, ox1, oy2, ox2, iy1, ix1, iy2, ix2].every(Number.isFinite)) throw new Error('AI returned unusable borders.');
+
+        item.guides = {
+          ot: +(oy1 / 10).toFixed(1),
+          ol: +(ox1 / 10).toFixed(1),
+          ob: +(oy2 / 10).toFixed(1),
+          or: +(ox2 / 10).toFixed(1),
+          it: +(iy1 / 10).toFixed(1),
+          il: +(ix1 / 10).toFixed(1),
+          ib: +(iy2 / 10).toFixed(1),
+          ir: +(ix2 / 10).toFixed(1)
+        };
+        snapToEdges(item);
+        if (item.flat) Object.assign(item.guides, { ol: 5, or: 95, ot: 5, ob: 95 });
+        enforceGuideBounds(item.guides);
+        updateNudgeUI();
+        renderOverlay();
+      } catch (err) {
+        alert('AI Border Align Error: ' + err.message);
+      } finally {
+        btn.disabled = false;
+        btn.textContent = '🎯 AI Auto-Align Borders';
+      }
+    }
+
+    // Move each AI line to the sharpest colour change within 1.5% of it
+    function snapToEdges(item) {
+      const w = item.img.width, h = item.img.height, g = item.guides;
+      const d = item.img.getContext('2d').getImageData(0, 0, w, h).data;
+      for (const key of ['ol', 'or', 'ot', 'ob', 'il', 'ir', 'it', 'ib']) {
+        const vert = key[1] === 'l' || key[1] === 'r', len = vert ? w : h, cross = vert ? h : w;
+        const from = (vert ? g[key[0] + 't'] : g[key[0] + 'l']) / 100, to = (vert ? g[key[0] + 'b'] : g[key[0] + 'r']) / 100;
+        const mid = Math.round(g[key] / 100 * len), win = Math.round(len * 0.015);
+        let best = 25, bestPos = null;
+        for (let p = Math.max(2, mid - win); p <= Math.min(len - 3, mid + win); p++) {
+          const diffs = [];
+          for (let t = 0.15; t <= 0.85; t += 0.01) {
+            const c = Math.round((from + (to - from) * t) * (cross - 1));
+            const a = (vert ? c * w + p - 2 : (p - 2) * w + c) * 4, b = (vert ? c * w + p + 2 : (p + 2) * w + c) * 4;
+            diffs.push(Math.abs(d[a] - d[b]) + Math.abs(d[a + 1] - d[b + 1]) + Math.abs(d[a + 2] - d[b + 2]));
+          }
+          diffs.sort((x, y) => x - y);
+          const score = diffs[Math.floor(diffs.length / 2)] - Math.abs(p - mid) * 0.5;
+          if (score > best) { best = score; bestPos = p; }
+        }
+        if (bestPos !== null) g[key] = +(bestPos / len * 100).toFixed(1);
+      }
+    }
+
+    let corners = null, grab = null;
+    function startStraighten() {
+      const item = state[activeSide];
+      if (!item.src) return;
+      if (corners) { const pts = corners; stopStraighten(); return straighten(pts); }
+      const g = item.guides;
+      corners = [[g.ol, g.ot], [g.or, g.ot], [g.or, g.ob], [g.ol, g.ob]].map(p => [p[0] / 100, p[1] / 100]);
+      document.getElementById('flatBtn').textContent = 'Done, straighten the card';
+      document.getElementById('cancelFlat').classList.remove('hidden');
+      drawCorners();
+      autoCorners(corners, item);
+    }
+    async function autoCorners(mine, item) {
+      const btn = document.getElementById('flatBtn'), before = JSON.stringify(mine);
+      btn.textContent = 'Finding corners…';
+      const found = await aiCorners(item).catch(() => null) || pixelCorners(item.img);
+      // leave it alone if the person cancelled or already moved a corner
+      if (corners !== mine) return;
+      btn.textContent = 'Done, straighten the card';
+      if (!found || grab || JSON.stringify(mine) !== before) return;
+      found.forEach((p, i) => mine[i] = p);
+      drawCorners();
+    }
+    async function aiCorners(item) {
+      const key = localStorage.getItem('gemini_card_key');
+      if (!key) return null;
+      const r = await fetch('https://generativelanguage.googleapis.com/v1beta/models/gemini-3.5-flash-lite:generateContent?key=' + encodeURIComponent(key), {
+        method: 'POST', headers: { 'Content-Type': 'application/json' },
+        body: JSON.stringify({ contents: [{ parts: [
+          { text: 'Find the four physical corners of the largest trading card in this photo (ignore fingers, sleeves and other cards). Return only JSON: {"corners": [top_left, top_right, bottom_right, bottom_left]}, each [y, x] from 0 to 1000.' },
+          { inline_data: { mime_type: 'image/jpeg', data: item.base64 } }] }],
+          generationConfig: { responseMimeType: 'application/json' } }) });
+      const c = JSON.parse((await r.json()).candidates[0].content.parts[0].text).corners;
+      return c.length === 4 && c.flat().every(Number.isFinite) ? c.map(([y, x]) => [x / 1000, y / 1000]) : null;
+    }
+    // offline fallback: the largest area that differs from the background colour
+    function pixelCorners(img) {
+      const w = 300, h = Math.round(img.height / img.width * w);
+      const c = document.createElement('canvas'); c.width = w; c.height = h;
+      const x = c.getContext('2d'); x.drawImage(img, 0, 0, w, h);
+      const d = x.getImageData(0, 0, w, h).data;
+      const edge = [];
+      for (let i = 0; i < w; i += 3) edge.push(i, (h - 1) * w + i);
+      for (let i = 0; i < h; i += 3) edge.push(i * w, i * w + w - 1);
+      const bg = [0, 1, 2].map(k => edge.map(p => d[p * 4 + k]).sort((a, b) => a - b)[edge.length >> 1]);
+      const seen = new Uint8Array(w * h);
+      const fg = p => Math.abs(d[p * 4] - bg[0]) + Math.abs(d[p * 4 + 1] - bg[1]) + Math.abs(d[p * 4 + 2] - bg[2]) > 80;
+      let best = [];
+      for (let start = 0; start < w * h; start++) {
+        if (seen[start] || !fg(start)) continue;
+        const blob = [start]; seen[start] = 1;
+        for (let n = 0; n < blob.length; n++) {
+          const p = blob[n];
+          for (const q of [p % w ? p - 1 : -1, p % w < w - 1 ? p + 1 : -1, p - w, p + w])
+            if (q >= 0 && q < w * h && !seen[q] && fg(q)) { seen[q] = 1; blob.push(q); }
+        }
+        if (blob.length > best.length) best = blob;
+      }
+      if (best.length < w * h * 0.08) return null;
+      return [p => -(p[0] + p[1]), p => p[0] - p[1], p => p[0] + p[1], p => p[1] - p[0]].map(score => {
+        let top = null;
+        for (const p of best) { const pt = [p % w, Math.floor(p / w)]; if (!top || score(pt) > score(top)) top = pt; }
+        return [top[0] / w, top[1] / h];
+      });
+    }
+    function stopStraighten() {
+      corners = null; grab = null;
+      document.getElementById('flatBtn').textContent = 'Straighten card';
+      document.getElementById('cancelFlat').classList.add('hidden');
+    }
+    function drawCorners() {
+      const img = state[activeSide].img, w = img.width, h = img.height;
+      if (canvas.width !== w || canvas.height !== h) { canvas.width = w; canvas.height = h; }
+      ctx.drawImage(img, 0, 0);
+      const pts = corners.map(p => [p[0] * w, p[1] * h]);
+      ctx.beginPath();
+      pts.forEach((p, i) => i ? ctx.lineTo(...p) : ctx.moveTo(...p));
+      ctx.closePath();
+      const bright = () => { ctx.strokeStyle = '#000'; ctx.lineWidth = w / 110; ctx.stroke(); ctx.strokeStyle = '#39ff14'; ctx.lineWidth = w / 250; ctx.stroke(); };
+      bright();
+      pts.forEach(p => { ctx.beginPath(); ctx.arc(p[0], p[1], w / 40, 0, Math.PI * 2); bright(); });
+      if (!grab) return;
+      // magnified view of the corner being dragged, placed away from it
+      const [px, py] = pts[grab.i], r = Math.min(w, h) * 0.3, src = r * 0.4;
+      const lx = px < w / 2 ? w - r - 8 : r + 8, ly = py < h / 2 ? h - r - 8 : r + 8;
+      ctx.save();
+      ctx.beginPath(); ctx.arc(lx, ly, r, 0, Math.PI * 2); ctx.fillStyle = '#000'; ctx.fill(); bright(); ctx.clip();
+      ctx.drawImage(img, px - src / 2, py - src / 2, src, src, lx - r, ly - r, r * 2, r * 2);
+      // lines along the two edges that meet at this corner
+      const k = (r * 2) / src;
+      for (const n of [pts[(grab.i + 1) % 4], pts[(grab.i + 3) % 4]]) {
+        ctx.beginPath(); ctx.moveTo(lx, ly); ctx.lineTo(lx + (n[0] - px) * k, ly + (n[1] - py) * k); bright();
+      }
+      ctx.restore();
+    }
+    // drag near a corner: it moves by as much as your finger does, without jumping under it
+    function grabCorner(x, y, pointerId) {
+      const dist = p => Math.hypot(p[0] - x, (p[1] - y) * canvas.height / canvas.width);
+      const i = corners.reduce((best, p, n) => dist(p) < dist(corners[best]) ? n : best, 0);
+      grab = { i, x, y, start: [...corners[i]] };
+      canvas.setPointerCapture(pointerId);
+      drawCorners();
+    }
+    function moveCorner(e) {
+      if (!corners || !grab) return;
+      const { xPct, yPct } = getCanvasPctCoords(e.clientX, e.clientY);
+      const clamp = v => Math.max(0, Math.min(1, v));
+      corners[grab.i] = [clamp(grab.start[0] + xPct / 100 - grab.x), clamp(grab.start[1] + yPct / 100 - grab.y)];
+      drawCorners();
+    }
+    canvas.addEventListener('pointermove', moveCorner);
+    ['pointerup', 'pointercancel'].forEach(t => canvas.addEventListener(t, () => { if (corners && grab) { grab = null; drawCorners(); } }));
+
+    function straighten(pts) {
+      const item = state[activeSide], img = item.src;
+      const k = Math.min(1, 2400 / Math.max(img.width, img.height));
+      const sw = Math.round(img.width * k), sh = Math.round(img.height * k);
+      const src = document.createElement('canvas'); src.width = sw; src.height = sh;
+      const sc = src.getContext('2d'); sc.drawImage(img, 0, 0, sw, sh);
+      const sd = sc.getImageData(0, 0, sw, sh).data;
+      const [[x0, y0], [x1, y1], [x2, y2], [x3, y3]] = pts.map(p => [p[0] * sw, p[1] * sh]);
+      // perspective transform from a unit square to the tapped corners
+      const dx1 = x1 - x2, dx2 = x3 - x2, dx3 = x0 - x1 + x2 - x3;
+      const dy1 = y1 - y2, dy2 = y3 - y2, dy3 = y0 - y1 + y2 - y3;
+      const den = dx1 * dy2 - dx2 * dy1;
+      if (Math.abs(den) < 1) { stopStraighten(); renderOverlay(); return alert('Those corners don’t make a card shape. Try again.'); }
+      const g = (dx3 * dy2 - dx2 * dy3) / den, h = (dx1 * dy3 - dx3 * dy1) / den;
+      const a = x1 - x0 + g * x1, b = x3 - x0 + h * x3, d = y1 - y0 + g * y1, e = y3 - y0 + h * y3;
+      const W = 1500, H = 2095; // 63 x 88 card with a 5% margin on each side
+      const out = document.createElement('canvas'); out.width = W; out.height = H;
+      const oc = out.getContext('2d'), id = oc.createImageData(W, H);
+      for (let y = 0; y < H; y++) for (let x = 0; x < W; x++) {
+        const u = (x / W - 0.05) / 0.9, v = (y / H - 0.05) / 0.9, q = g * u + h * v + 1;
+        const px = Math.max(0, Math.min(sw - 1, Math.round((a * u + b * v + x0) / q)));
+        const py = Math.max(0, Math.min(sh - 1, Math.round((d * u + e * v + y0) / q)));
+        const i = (y * W + x) * 4, j = (py * sw + px) * 4;
+        id.data[i] = sd[j]; id.data[i + 1] = sd[j + 1]; id.data[i + 2] = sd[j + 2]; id.data[i + 3] = 255;
+      }
+      oc.putImageData(id, 0, 0);
+      item.img = out; item.flat = true;
+      const small = document.createElement('canvas'); small.width = 1024; small.height = Math.round(1024 * H / W);
+      small.getContext('2d').drawImage(out, 0, 0, small.width, small.height);
+      item.base64 = small.toDataURL('image/jpeg', 0.92).split(',')[1];
+      checkPhoto(activeSide, Math.hypot(x1 - x0, y1 - y0) / k);
+      item.guides = { ol: 5, or: 95, il: 9, ir: 91, ot: 5, ob: 95, it: 8, ib: 92 };
+      lastAI = null; photoVer++;
+      document.getElementById('aiResultBox').classList.add('hidden');
+      stopStraighten(); updateNudgeUI(); renderOverlay();
+      if (localStorage.getItem('gemini_card_key')) runAIBorderAlign();
+    }
+
+    function clearLight() {
+      state.light = '';
+      document.getElementById('lightLabel').textContent = 'Add angled-light photo (optional)';
+    }
+    document.getElementById('lightInput').addEventListener('change', async e => {
+      const file = e.target.files[0]; e.target.value = '';
+      if (!file) return;
+      try {
+        const img = await createImageBitmap(file), k = Math.min(1, 1600 / Math.max(img.width, img.height));
+        const c = document.createElement('canvas'); c.width = img.width * k; c.height = img.height * k;
+        c.getContext('2d').drawImage(img, 0, 0, c.width, c.height);
+        state.light = c.toDataURL('image/jpeg', 0.9).split(',')[1];
+        lastAI = null; photoVer++;
+        document.getElementById('lightLabel').textContent = 'Angled-light photo added (tap to replace)';
+      } catch { alert('That photo could not be read.'); }
+    });
+    // rough warnings for blur, glare and a small card
+    function checkPhoto(side, cardPx) {
+      const img = state[side].img, w = 600, h = Math.round(img.height / img.width * w);
+      const c = document.createElement('canvas'); c.width = w; c.height = h;
+      const x = c.getContext('2d'); x.drawImage(img, 0, 0, w, h);
+      const d = x.getImageData(0, 0, w, h).data, grey = new Float32Array(w * h);
+      let glare = 0, sum = 0, sq = 0, n = 0;
+      for (let i = 0; i < w * h; i++) {
+        grey[i] = (d[i * 4] + d[i * 4 + 1] + d[i * 4 + 2]) / 3;
+        if (grey[i] > 248) glare++;
+      }
+      for (let y = 1; y < h - 1; y++) for (let px = 1; px < w - 1; px++) {
+        const i = y * w + px, l = 4 * grey[i] - grey[i - 1] - grey[i + 1] - grey[i - w] - grey[i + w];
+        sum += l; sq += l * l; n++;
+      }
+      const notes = [];
+      if (sq / n - (sum / n) ** 2 < 80) notes.push('may be blurry');
+      if (glare / (w * h) > 0.04) notes.push('may have glare');
+      if (cardPx && cardPx < 900) notes.push('card is small, move closer');
+      document.getElementById('quality').textContent = notes.length ? `Check the ${side} photo: ${notes.join(', ')}.` : '';
+    }
+    // sheets of the four corners and four edges at full resolution
+    function closeUps(item) {
+      const src = item.flat ? item.img : item.src, g = item.guides;
+      const L = g.ol / 100 * src.width, R = g.or / 100 * src.width, T = g.ot / 100 * src.height, B = g.ob / 100 * src.height;
+      const s = (R - L) * 0.18, t = (R - L) * 0.08;
+      const corner = document.createElement('canvas'); corner.width = corner.height = 1000;
+      const cx = corner.getContext('2d');
+      [[L, T], [R, T], [L, B], [R, B]].forEach(([x, y], i) => cx.drawImage(src, x - s / 2, y - s / 2, s, s, i % 2 * 500, (i >> 1) * 500, 498, 498));
+      const edge = document.createElement('canvas'); edge.width = 1600; edge.height = 520;
+      const ex = edge.getContext('2d');
+      ex.drawImage(src, L, T - t / 2, R - L, t, 0, 0, 1600, 128);
+      ex.drawImage(src, L, B - t / 2, R - L, t, 0, 130, 1600, 128);
+      [L, R].forEach((x, i) => {
+        ex.save(); ex.translate(0, 260 + i * 130 + 128); ex.rotate(-Math.PI / 2);
+        ex.drawImage(src, x - t / 2, T, t, B - T, 0, 0, 128, 1600);
+        ex.restore();
+      });
+      return [corner, edge].map(c => c.toDataURL('image/jpeg', 0.92).split(',')[1]);
+    }
+    async function logGrade(id) {
+      const c = cards.find(c => c.id === id);
+      const v = prompt('What grade did PSA give this card? (1 to 10)', c.actual || '');
+      if (v === null) return;
+      if (!(+v >= 1 && +v <= 10)) return alert('Enter a number from 1 to 10.');
+      c.actual = +v;
+      await store('readwrite', st => st.put(c));
+      loadHistory();
+    }
+    function accuracy() {
+      const diffs = cards.filter(c => c.actual && c.ai).map(c => parseFloat((c.ai.estimatedPSA.match(/\d+(\.\d)?/) || [])[0]) - c.actual).filter(Number.isFinite);
+      if (!diffs.length) return '';
+      const avg = diffs.reduce((a, b) => a + b, 0) / diffs.length;
+      return `<p class="item">Accuracy over ${diffs.length} graded card(s): the app guesses ${avg ? Math.abs(avg).toFixed(1) + ' grades ' + (avg > 0 ? 'high' : 'low') : 'level'} on average.</p>`;
+    }
+
+    // Grading and comparing use the stronger model; Flash-Lite takes over if it can't answer
+    async function askStrong(key, body) {
+      const call = async model => {
+        const r = await fetch('https://generativelanguage.googleapis.com/v1beta/models/' + model + ':generateContent?key=' + encodeURIComponent(key), {
+          method: 'POST', headers: { 'Content-Type': 'application/json' }, body: JSON.stringify(body) });
+        const d = await r.json();
+        if (d.error) throw new Error(d.error.message);
+        return d;
+      };
+      const failed = [];
+      for (const [id, name] of [['gemini-3.8-flash', 'Gemini 3.8 Flash'], ['gemini-3.6-flash', 'Gemini 3.6 Flash'], ['gemini-3.5-flash-lite', 'Flash-Lite']]) {
+        try {
+          const data = await call(id);
+          return { data, model: failed.length ? name + ' (' + failed.join('; ') + ')' : name };
+        } catch (err) {
+          if (id === 'gemini-3.5-flash-lite') throw err;
+          failed.push(name.replace('Gemini ', '') + ' unavailable: ' + err.message.slice(0, 90));
+        }
+      }
+    }
+
+    function getCenteringMetrics(side) {
+      const g = state[side].guides;
+      const lB = Math.max(0.1, g.il - g.ol), rB = Math.max(0.1, g.or - g.ir);
+      const lrL = Math.round((lB / (lB + rB)) * 100), lrR = 100 - lrL;
+
+      const tB = Math.max(0.1, g.it - g.ot), bB = Math.max(0.1, g.ob - g.ib);
+      const tbT = Math.round((tB / (tB + bB)) * 100), tbB = 100 - tbT;
+
+      return { lr: `${lrL} / ${lrR}`, tb: `${tbT} / ${tbB}`, maxOff: Math.max(Math.abs(50 - lrL), Math.abs(50 - tbT)) };
+    }
+
+    function renderOverlay() {
+      const item = state[activeSide];
+      if (!item || !item.img) return;
+      const g = item.guides;
+
+      const maxW = 850;
+      const scale = Math.min(1, maxW / item.img.width);
+      const cw = Math.round(item.img.width * scale), ch = Math.round(item.img.height * scale);
+      if (canvas.width !== cw || canvas.height !== ch) { canvas.width = cw; canvas.height = ch; }
+      const w = canvas.width, h = canvas.height;
+
+      ctx.drawImage(item.img, 0, 0, w, h);
+
+      const xOL = (g.ol / 100) * w, xOR = (g.or / 100) * w;
+      const yOT = (g.ot / 100) * h, yOB = (g.ob / 100) * h;
+      const xIL = (g.il / 100) * w, xIR = (g.ir / 100) * w;
+      const yIT = (g.it / 100) * h, yIB = (g.ib / 100) * h;
+
+      // Hatch the border: the area between the card edge and the art frame
+      ctx.save();
+      ctx.beginPath();
+      ctx.rect(xOL, yOT, xOR - xOL, yOB - yOT);
+      ctx.rect(xIL, yIT, xIR - xIL, yIB - yIT);
+      ctx.clip('evenodd');
+      ctx.beginPath();
+      for (let d = -h; d < w; d += 14) { ctx.moveTo(d, h); ctx.lineTo(d + h, 0); }
+      ctx.globalAlpha = 0.75;
+      ctx.strokeStyle = '#000'; ctx.lineWidth = 4; ctx.stroke();
+      ctx.strokeStyle = '#00eaff'; ctx.lineWidth = 2; ctx.stroke();
+      ctx.restore();
+
+      // Draw full-span subtle crosshair guides so border alignment is crystal clear
+      function drawGuideLine(key, isVert, pos, isOuter) {
+        const isSel = selectedLine === key;
+        ctx.save();
+        ctx.beginPath();
+        if (isVert) {
+          ctx.moveTo(pos, 0);
+          ctx.lineTo(pos, h);
+        } else {
+          ctx.moveTo(0, pos);
+          ctx.lineTo(w, pos);
+        }
+        ctx.strokeStyle = '#000';
+        ctx.lineWidth = isSel ? 9 : 6;
+        ctx.stroke();
+        ctx.setLineDash(isSel ? [] : [12, 6]);
+        ctx.strokeStyle = isOuter ? '#ff00d4' : '#39ff14';
+        ctx.lineWidth = isSel ? 5 : 3;
+        ctx.stroke();
+
+        // Draw grab pill handle in center of line
+        ctx.setLineDash([]);
+        ctx.fillStyle = isOuter ? '#ff00d4' : '#39ff14';
+        const hx = isVert ? pos : (xOL + xOR) / 2;
+        const hy = isVert ? (yOT + yOB) / 2 : pos;
+        ctx.beginPath();
+        ctx.arc(hx, hy, isSel ? 9 : 6, 0, Math.PI * 2);
+        ctx.fill();
+        ctx.strokeStyle = '#0f172a';
+        ctx.lineWidth = 2;
+        ctx.stroke();
+        ctx.restore();
+      }
+
+      drawGuideLine('ol', true, xOL, true);
+      drawGuideLine('or', true, xOR, true);
+      drawGuideLine('ot', false, yOT, true);
+      drawGuideLine('ob', false, yOB, true);
+
+      drawGuideLine('il', true, xIL, false);
+      drawGuideLine('ir', true, xIR, false);
+      drawGuideLine('it', false, yIT, false);
+      drawGuideLine('ib', false, yIB, false);
+
+      // Draw 3x Zoom Loupe while dragging a line so finger never blocks the edge!
+      if (isDragging && dragPointerPos) {
+        const px = (dragPointerPos.xPct / 100) * w;
+        const py = (dragPointerPos.yPct / 100) * h;
+        const loupeR = Math.round(Math.min(w, h) * 0.23);
+        const zoom = 3;
+        const lx = px < w / 2 ? w - loupeR - 14 : loupeR + 14;
+        const ly = py < h / 2 ? h - loupeR - 14 : loupeR + 14;
+
+        ctx.save();
+        ctx.beginPath();
+        ctx.arc(lx, ly, loupeR, 0, Math.PI * 2);
+        ctx.clip();
+
+        // Draw zoomed raw image
+        const srcSize = (loupeR * 2) / zoom;
+        ctx.drawImage(
+          item.img,
+          ((px / w) * item.img.width) - (srcSize * (item.img.width / w)) / 2,
+          ((py / h) * item.img.height) - (srcSize * (item.img.height / h)) / 2,
+          srcSize * (item.img.width / w),
+          srcSize * (item.img.height / h),
+          lx - loupeR,
+          ly - loupeR,
+          loupeR * 2,
+          loupeR * 2
+        );
+
+        // Draw active line inside loupe
+        const isVert = selectedLine.endsWith('l') || selectedLine.endsWith('r');
+        const activePx = (g[selectedLine] / 100) * (isVert ? w : h);
+        ctx.strokeStyle = '#ec4899';
+        ctx.lineWidth = 2.5;
+        ctx.beginPath();
+        if (isVert) {
+          const offset = (activePx - px) * zoom;
+          ctx.moveTo(lx + offset, ly - loupeR);
+          ctx.lineTo(lx + offset, ly + loupeR);
+        } else {
+          const offset = (activePx - py) * zoom;
+          ctx.moveTo(lx - loupeR, ly + offset);
+          ctx.lineTo(lx + loupeR, ly + offset);
+        }
+        ctx.stroke();
+        ctx.restore();
+
+        // Loupe border ring
+        ctx.beginPath();
+        ctx.arc(lx, ly, loupeR, 0, Math.PI * 2);
+        ctx.strokeStyle = '#ec4899';
+        ctx.lineWidth = 3;
+        ctx.stroke();
+      }
+
+      const m = getCenteringMetrics(activeSide);
+      document.getElementById('lrRatio').textContent = m.lr;
+      document.getElementById('tbRatio').textContent = m.tb;
+
+      const cpEl = document.getElementById('centerPass');
+      const results = ['front', 'back'].filter(k => state[k].img).map(k => {
+        const off = getCenteringMetrics(k).maxOff, front = k === 'front';
+        return { k, rank: off <= (front ? 5 : 25) ? 0 : off <= (front ? 10 : 40) ? 1 : 2 };
+      }).sort((x, y) => y.rank - x.rank);
+      const worst = results[0];
+      cpEl.textContent = ['PSA 10', 'PSA 9', 'PSA 8-'][worst.rank] + (results.length > 1 && worst.rank ? ` (${worst.k})` : results.length > 1 ? ' (both)' : ` (${worst.k} only)`);
+      cpEl.style.color = ['var(--accent)', 'var(--warn)', 'var(--danger)'][worst.rank];
+    }
+
+    async function runAIPreGrade() {
+      const apiKey = localStorage.getItem('gemini_card_key');
+      if (!apiKey) {
+        toggleSettings();
+        alert('Please paste your free Gemini API Key first.');
+        return;
+      }
+
+      if (!state.front.base64 && !state.back.base64) {
+        alert('Please upload at least a Front or Back card photo first.');
+        return;
+      }
+
+      const btn = document.getElementById('aiBtn');
+      const resBox = document.getElementById('aiResultBox');
+      btn.disabled = true;
+      btn.textContent = '⏳ AI Inspecting Card...';
+      resBox.classList.remove('hidden');
+
+      const hasFront = !!state.front.base64;
+      const hasBack = !!state.back.base64;
+      resBox.innerHTML = `Inspecting ${hasFront && hasBack ? 'Front & Back' : hasFront ? 'Front' : 'Back'} with Gemini...`;
+
+      const ver = photoVer;
+      const fMetrics = getCenteringMetrics('front');
+      const bMetrics = getCenteringMetrics('back');
+
+      let contextText = `You are a strict, expert PSA trading card pre-grader. `;
+      if (hasFront && hasBack) {
+        contextText += `Image 1 is the FRONT (aligned centering L/R ${fMetrics.lr}, T/B ${fMetrics.tb}). Image 2 is the BACK (aligned centering L/R ${bMetrics.lr}, T/B ${bMetrics.tb}). Inspect BOTH sides carefully for corner whitening, edge silvering/chipping, surface scratches, print lines, and centering to give a combined PSA pre-grade.`;
+      } else if (hasFront) {
+        contextText += `This image is the FRONT of the card (aligned centering L/R ${fMetrics.lr}, T/B ${fMetrics.tb}). Inspect corners, edges, holo/surface, and centering. Note that back condition is unseen.`;
+      } else {
+        contextText += `This image is the BACK of the card (aligned centering L/R ${bMetrics.lr}, T/B ${bMetrics.tb}). Inspect all 4 back corners, border whitening/chipping, surface scratches, and centering.`;
+      }
+
+      contextText += ` Respond ONLY in valid JSON with these exact keys: { "cardName": "Identified card name & set", "estimatedPSA": "e.g. PSA 9 (Range 8-9)", "corners": "Critique of front & back corners", "edges": "Critique of front & back edges/whitening", "surface": "Critique of surface/holo/gloss", "centering": "Critique of front/back centering vs PSA 10 standards", "verdict": "Brief recommendation on whether to submit for grading or keep raw" }`;
+
+      const parts = [{ text: contextText }];
+      if (hasFront) parts.push({ inline_data: { mime_type: 'image/jpeg', data: state.front.base64 } });
+      if (hasBack) parts.push({ inline_data: { mime_type: 'image/jpeg', data: state.back.base64 } });
+      for (const k of ['front', 'back']) if (state[k].base64) {
+        const [c, e] = closeUps(state[k]);
+        parts.push({ text: `${k} corner close-ups (top left, top right, bottom left, bottom right):` }, { inline_data: { mime_type: 'image/jpeg', data: c } },
+          { text: `${k} edge close-ups (top, bottom, left, right):` }, { inline_data: { mime_type: 'image/jpeg', data: e } });
+      }
+      if (state.light) parts.push({ text: 'Front surface under angled light. Look for scratches, dents and print lines; do not mistake glare or a sleeve for damage:' }, { inline_data: { mime_type: 'image/jpeg', data: state.light } });
+
+      try {
+        const { data, model } = await askStrong(apiKey, { contents: [{ parts }], generationConfig: { responseMimeType: 'application/json' } });
+
+        const ai = JSON.parse(data.candidates[0].content.parts[0].text);
+        if (ver !== photoVer) { resBox.textContent = 'Photos changed. Run the pre-grade again.'; return; }
+        ai.model = model;
+        lastAI = ai;
+        document.getElementById('saveName').value = ai.cardName || '';
+        resBox.innerHTML = `
+          <div class="ai-header">
+            <span class="ai-title">${esc(ai.cardName)}</span>
+            <span class="ai-grade">${esc(ai.estimatedPSA)}</span>
+          </div>
+          <div class="ai-row"><strong>Corners:</strong> ${esc(ai.corners)}</div>
+          <div class="ai-row"><strong>Edges:</strong> ${esc(ai.edges)}</div>
+          <div class="ai-row"><strong>Surface:</strong> ${esc(ai.surface)}</div>
+          <div class="ai-row"><strong>Centering:</strong> ${esc(ai.centering)}</div>
+          <div class="ai-verdict"><strong>Verdict:</strong> ${esc(ai.verdict)}</div>
+          <div class="ai-row" style="color:var(--muted)">Graded by ${esc(model)}</div>
+        `;
+      } catch (err) {
+        resBox.innerHTML = `<span style="color:var(--danger);">Error: ${esc(err.message)}</span>`;
+      } finally {
+        btn.disabled = false;
+        btn.textContent = '✨ Run AI Pre-Grade';
+      }
+    }
+
+    function applyTierFee() {
+      document.getElementById('feeCost').value = document.getElementById('gradeTier').value;
+      calcROI();
+    }
+
+    function calcROI() {
+      const raw = parseFloat(document.getElementById('rawCost').value) || 0;
+      const fee = parseFloat(document.getElementById('feeCost').value) || 0;
+      const val = parseFloat(document.getElementById('gradedVal').value) || 0;
+      const sellPct = (parseFloat(document.getElementById('sellFeePct').value) || 0) / 100;
+
+      const totalIn = raw + fee;
+      const profit = (val * (1 - sellPct)) - totalIn;
+      const roi = totalIn > 0 ? (profit / totalIn) * 100 : 0;
+
+      document.getElementById('totalIn').textContent = `$${totalIn.toFixed(2)}`;
+      const profEl = document.getElementById('netProfit');
+      profEl.textContent = `${profit >= 0 ? '+' : ''}$${profit.toFixed(2)}`;
+      profEl.style.color = profit >= 0 ? 'var(--accent)' : 'var(--danger)';
+
+      const roiEl = document.getElementById('roiPct');
+      roiEl.textContent = `${roi >= 0 ? '+' : ''}${roi.toFixed(1)}%`;
+      roiEl.style.color = roi >= 0 ? 'var(--accent)' : 'var(--danger)';
+    }
+
+    // Saved card history (IndexedDB, this browser only)
+    const esc = v => String(v ?? '').replace(/[&<>"']/g, c => '&#' + c.charCodeAt(0) + ';');
+    let cards = [], picked = [];
+    let dbPromise;
+    function db() {
+      return dbPromise ||= new Promise((ok, no) => {
+        const r = indexedDB.open('cardgrade', 1);
+        r.onupgradeneeded = () => r.result.createObjectStore('cards', { keyPath: 'id' });
+        r.onsuccess = () => ok(r.result);
+        r.onerror = () => no(r.error);
+      });
+    }
+    async function store(mode, op) {
+      const tx = (await db()).transaction('cards', mode);
+      const req = op(tx.objectStore('cards'));
+      return new Promise((ok, no) => { tx.oncomplete = () => ok(req.result); tx.onerror = tx.onabort = () => no(tx.error); });
+    }
+    async function saveCard() {
+      const name = document.getElementById('saveName').value.trim();
+      if (!name) return alert('Enter a card name first.');
+      const side = k => state[k].img ? { photo: 'data:image/jpeg;base64,' + state[k].base64, ...getCenteringMetrics(k) } : null;
+      try {
+        await store('readwrite', s => s.put({ id: Date.now(), name, date: new Date().toLocaleDateString(), ai: lastAI, front: side('front'), back: side('back') }));
+        alert('Saved to history.');
+      } catch (err) { alert('Could not save: ' + err.message); }
+    }
+    async function photoData(url) {
+      if (url.startsWith('data:')) return url.split(',')[1];
+      const blob = await (await fetch(url)).blob();
+      return new Promise(ok => { const r = new FileReader(); r.onload = () => ok(r.result.split(',')[1]); r.readAsDataURL(blob); });
+    }
+    async function compareAI() {
+      const key = localStorage.getItem('gemini_card_key');
+      if (!key) { alert('Add your Gemini API key first.'); return toggleSettings(); }
+      const two = picked.map(id => cards.find(c => c.id === id));
+      const btn = document.getElementById('cmpBtn'), out = document.getElementById('cmpOut');
+      btn.disabled = true; out.classList.remove('hidden'); out.textContent = 'Comparing…';
+      try {
+        const parts = [{ text: 'Compare the condition of two trading cards, A and B, from the labelled photos. For corners, edges, surface and centering, say which is better and what visible evidence shows it. Say "cannot tell" where glare, a slab or low resolution hides detail, or a photo is missing. Say if they are not the same card. A grade given as "PSA n (cert ...)" is official; any other is an AI estimate. Do not invent flaws. Plain text, under 200 words.' }];
+        for (const [i, c] of two.entries()) {
+          const label = 'Card ' + 'AB'[i];
+          if (!c.front && !c.back) throw new Error(c.name + ' has no photos to compare.');
+          parts.push({ text: `${label}: ${c.name}. Grade: ${c.ai?.estimatedPSA || 'none'}.` });
+          for (const k of ['front', 'back']) if (c[k]) {
+            const data = await photoData(c[k].photo).catch(() => { throw new Error('PSA’s photo for ' + c.name + ' could not be loaded here. Save the photos to your device, upload them on the Scan tab, then compare that entry.'); });
+            parts.push({ text: `${label} ${k}:` }, { inline_data: { mime_type: 'image/jpeg', data } });
+          }
+        }
+        const { data: d, model } = await askStrong(key, { contents: [{ parts }] });
+        out.textContent = d.candidates[0].content.parts.map(p => p.text || '').join('') + '\n\nCompared by ' + model;
+      } catch (err) { out.textContent = err.message; }
+      finally { btn.disabled = false; }
+    }
+    async function addPSACert() {
+      const no = document.getElementById('certNo').value.replace(/\D/g, '');
+      const token = document.getElementById('psaToken').value.trim().replace(/^["']+|["']+$/g, '').replace(/^bearer\s+/i, '').trim();
+      const msg = document.getElementById('certMsg'), btn = document.getElementById('certBtn');
+      if (!no || !token) { msg.textContent = 'Enter both a cert number and your PSA token.'; return; }
+      localStorage.setItem('psa_token', token);
+      const get = async path => {
+        const r = await fetch('https://api.psacard.com/publicapi/cert/' + path + '/' + no, { headers: { authorization: 'bearer ' + token } });
+        if (!r.ok) throw new Error('PSA returned error ' + r.status + ': ' + ((await r.text()).slice(0, 200) || 'no reason given'));
+        return r.json();
+      };
+      btn.disabled = true; msg.textContent = 'Looking up…';
+      try {
+        const c = (await get('GetByCertNumber')).PSACert;
+        if (!c) throw new Error('No card found for that cert number.');
+        const images = await get('GetImagesByCertNumber').catch(() => []);
+        const side = isFront => {
+          const hit = Array.isArray(images) && images.find(i => i.IsFrontImage === isFront);
+          return hit ? { photo: hit.ImageURL } : null;
+        };
+        await store('readwrite', st => st.put({ id: Date.now(), date: new Date().toLocaleDateString(),
+          name: [c.Year, c.Brand, c.Subject, c.CardNumber && '#' + c.CardNumber, c.Variety].filter(Boolean).join(' '),
+          ai: { estimatedPSA: 'PSA ' + c.CardGrade + ' (cert ' + no + ')' }, front: side(true), back: side(false) }));
+        msg.textContent = 'Saved. Tick it and one of yours to compare.';
+        loadHistory();
+      } catch (err) {
+        if (err instanceof TypeError) msg.innerHTML = `The browser couldn’t reach PSA’s API. <a style="color:#67e8f9" target="_blank" rel="noopener" href="https://www.psacard.com/cert/${no}">Open this cert on PSA’s site</a>`;
+        else msg.textContent = err.message;
+      } finally { btn.disabled = false; }
+    }
+    document.getElementById('psaToken').value = localStorage.getItem('psa_token') || '';
+
+    async function loadHistory() {
+      try { cards = (await store('readonly', s => s.getAll())).reverse(); renderHistory(); }
+      catch (err) { document.getElementById('historyList').textContent = 'History is unavailable in this browser: ' + err.message; }
+    }
+    function renderHistory() {
+      const words = document.getElementById('search').value.toLowerCase().split(/\s+/);
+      const hits = cards.filter(c => words.every(w => `${c.name} ${c.ai?.estimatedPSA || ''} ${c.date}`.toLowerCase().includes(w)));
+      document.getElementById('historyList').innerHTML = accuracy() + hits.map(c => `
+        <div class="item">
+          <input type="checkbox" aria-label="Compare ${esc(c.name)}" ${picked.includes(c.id) ? 'checked' : ''} onchange="pick(${c.id})">
+          <img src="${esc((c.front || c.back)?.photo)}" alt="">
+          <div><strong>${esc(c.name)}</strong><br>${esc(c.ai?.estimatedPSA || 'Not AI graded')}, ${esc(c.date)}</div>
+          ${c.ai && !/cert/.test(c.ai.estimatedPSA) ? `<button class="nudge-btn" onclick="logGrade(${c.id})">${c.actual ? 'Got ' + c.actual : 'PSA result'}</button>` : ''}
+          <button class="nudge-btn" onclick="removeCard(${c.id})">Delete</button>
+        </div>`).join('') || `<p class="item">${cards.length ? 'No cards match that search.' : 'No saved cards yet. Save one from the scan tab.'}</p>`;
+      renderCompare();
+    }
+    function pick(id) {
+      picked = picked.includes(id) ? picked.filter(p => p !== id) : [...picked, id].slice(-2);
+      renderHistory();
+    }
+    async function removeCard(id) {
+      if (!confirm('Delete this saved card?')) return;
+      await store('readwrite', s => s.delete(id));
+      picked = picked.filter(p => p !== id);
+      loadHistory();
+    }
+    function renderCompare() {
+      const box = document.getElementById('compareBox');
+      const two = picked.map(id => cards.find(c => c.id === id)).filter(Boolean);
+      box.classList.toggle('hidden', two.length < 2);
+      if (two.length < 2) return;
+      const row = (title, get) => `<h3>${title}</h3>` + two.map(c => `<div>${get(c)}</div>`).join('');
+      const text = (title, key) => row(title, c => esc(c.ai?.[key] || 'Not graded'));
+      const photo = k => row(k === 'front' ? 'Front' : 'Back', c => c[k]
+        ? `<img src="${esc(c[k].photo)}" alt="${k} of ${esc(c.name)}">${c[k].lr ? `Left/right ${c[k].lr}<br>Top/bottom ${c[k].tb}` : 'Centering not measured'}` : 'No photo');
+      box.innerHTML = '<div class="cmp">' + row('Card', c => `<strong>${esc(c.name)}</strong><br>${esc(c.date)}`)
+        + text('Grade', 'estimatedPSA') + photo('front') + photo('back')
+        + text('Corners', 'corners') + text('Edges', 'edges') + text('Surface', 'surface') + text('Verdict', 'verdict') + text('Graded by', 'model') + '</div><button class="btn btn-ai" id="cmpBtn" onclick="compareAI()">Compare condition with AI</button><div class="ai-box hidden" id="cmpOut" style="white-space:pre-wrap"></div>';
+    }
+
+    calcROI();
+  </script>
+</body>
+</html>
